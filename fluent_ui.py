@@ -862,8 +862,8 @@ def build_ui(w, catalog_model_type, delegate_type, video_type, fetch_bytes):
     player_layout.addWidget(w.player_header)
     w.video = video_type()
     w.video.setStyleSheet('background:black;border-radius:12px')
-    subtitle_size = max(16, min(44, int(w.state.get('subtitle_size', 24))))
-    w.video.caption.setStyleSheet(f'background:rgba(0,0,0,180);color:white;font-size:{subtitle_size}px;font-weight:600;padding:8px;border-radius:7px')
+    subtitle_size = max(14, min(44, int(w.state.get('subtitle_size', 14))))
+    w.video.caption.setStyleSheet(f'background:transparent;color:white;font-size:{subtitle_size}px')
     player_layout.addWidget(w.video, 1)
     controls = QFrame()
     w.player_controls = controls

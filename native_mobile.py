@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import parse_qsl, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from quality_refresh import NativeHTTPFailure, temporary_failure
 from json_transport import read_json
 
 HOST = 'https://api6.aoneroom.com'
@@ -103,7 +104,7 @@ class NativeMovieBox:
                 message = json.loads(error.read(5000)).get('message') or error.reason
             except Exception:
                 message = error.reason
-            raise RuntimeError(f'Native API HTTP {error.code}: {message}') from None
+            raise NativeHTTPFailure(error.code, message) from None
         if result.get('code') not in (0, '0', None):
             raise RuntimeError('Native API: ' + str(result.get('message', result.get('code'))))
         return result.get('data', result)
@@ -169,7 +170,7 @@ class NativeMovieBox:
         except (TypeError, ValueError):
             return default
 
-    def playback(self, subject, season=0, episode=0):
+    def playback(self, subject, season=0, episode=0, *, offer_only=False):
         """Resolve real source variants, not the first item in a mixed list.
 
         Native pagerMode=2 is the season/episode range selector. Mode 0 is
@@ -196,23 +197,42 @@ class NativeMovieBox:
         first = fetch(1080)
         collection = first.get('collectionResolutions') or []
         allowed, locked = set(), set()
+        def restricted(row):
+            return (self._number(row.get('requireMemberType')) or row.get('vipLocked')
+                    or row.get('vip_locked'))
+
         for record in collection:
             resolution = self._number(record.get('resolution'))
             if not 0 < resolution <= self.max_resolution:
                 continue
-            if self._number(record.get('requireMemberType')):
+            if restricted(record):
                 locked.add(resolution)
             else:
                 allowed.add(resolution)
 
         result_by_quality = {}
 
+        can_refresh = True
+
         def collect(batch):
+            nonlocal can_refresh
+            for option in batch.get('collectionResolutions') or []:
+                if restricted(option):
+                    resolution = self._number(option.get('resolution'))
+                    locked.add(resolution)
+                    result_by_quality.pop(resolution, None)
+            if batch.get('limited') or restricted(batch):
+                can_refresh = False
+                return
             for item in batch.get('list') or []:
                 if season and (self._number(item.get('se')) != season or
                                self._number(item.get('ep')) != episode):
                     continue
-                if self._number(item.get('requireMemberType')) or item.get('vipLocked'):
+                if restricted(item):
+                    can_refresh = False
+                    resolution = self._number(item.get('resolution')) or self._number(batch.get('resolution'))
+                    locked.add(resolution)
+                    result_by_quality.pop(resolution, None)
                     continue
                 if not item.get('resourceLink'):
                     continue
@@ -225,6 +245,12 @@ class NativeMovieBox:
                 if self.is_placeholder({'format': 'MP4', 'size': size, 'duration': duration}):
                     continue
                 if duration > 60 and 0 < size < 3 * 1024 * 1024:
+                    continue
+                if offer_only:
+                    from curated_home import valid_offer
+                    # Any selectable variant can become the initial stream.
+                    valid = valid_offer(batch, item, actual, size, duration)
+                    result_by_quality[actual] = result_by_quality.get(actual, True) and bool(valid)
                     continue
                 stream_id = str(item.get('resourceId') or '')
                 headers = {'User-Agent': self.user_agent}
@@ -245,7 +271,13 @@ class NativeMovieBox:
                         'resource_episode': self._number(item.get('episode'), episode)}
 
         collect(first)
-        remaining = allowed - result_by_quality.keys() - {1080}
+        if offer_only:
+            # Only inspect the ordinary first response. Discard addresses and
+            # avoid variant requests, caption writes and active playback state.
+            return bool(result_by_quality) and all(result_by_quality.values())
+        remaining = allowed - locked - result_by_quality.keys() - {1080}
+        if first.get('limited') or restricted(first):
+            remaining.clear()
         failures = []
         if remaining:
             with ThreadPoolExecutor(max_workers=min(4, len(remaining)), thread_name_prefix='moviebox-quality') as workers:
@@ -255,11 +287,16 @@ class NativeMovieBox:
                         collect(future.result())
                     except Exception as error:
                         failures.append(str(error))
+                        if not temporary_failure(error):
+                            can_refresh = False
         if not result_by_quality:
             if failures:
                 raise RuntimeError(failures[0])
             raise RuntimeError('No unlocked native MP4 stream is available for this selection.')
         streams = sorted(result_by_quality.values(), key=lambda s: s['resolutions'], reverse=True)
+        if can_refresh and not locked and streams[0]['resolutions'] <= 480:
+            for stream in streams:
+                stream['_refresh_quality'] = True
         with self.lock:
             self.last_play_info = {'streams': streams, 'source': 'native-mp4',
                 'subjectId': subject_id, 'season': season, 'episode': episode,

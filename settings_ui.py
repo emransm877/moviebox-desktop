@@ -87,12 +87,12 @@ def build_settings_dialog(window):
         key=window.state.get('theme','obsidian');refresh_theme(window,key);apply_window_material(dialog,THEMES[key]['dark']);window.persist()
     appearance.currentIndexChanged.connect(select_appearance)
     subtitle_row=QHBoxLayout();subtitle_label=QLabel('Subtitle size');subtitle_label.setMinimumWidth(115);subtitle_row.addWidget(subtitle_label)
-    size=QSpinBox();size.setObjectName('subtitleSize');size.setAccessibleName('Subtitle text size');size.setRange(16,44);size.setSuffix(' px');size.setValue(int(window.state.get('subtitle_size',24)));size.setFixedWidth(118)
+    size=QSpinBox();size.setObjectName('subtitleSize');size.setAccessibleName('Subtitle text size');size.setRange(14,44);size.setSuffix(' px');size.setValue(int(window.state.get('subtitle_size',14)));size.setFixedWidth(118)
     size.lineEdit().setTextMargins(10,0,4,0);size.lineEdit().setAlignment(Qt.AlignLeft|Qt.AlignVCenter);subtitle_row.addWidget(size)
     preview=QLabel('MovieBox');preview.setObjectName('subtitlePreview');preview.setAlignment(Qt.AlignCenter);preview.setFixedHeight(72);preview.setMinimumWidth(210);subtitle_row.addWidget(preview,1);layout.addLayout(subtitle_row)
     def set_size(value,persist=True):
-        style=f'background:rgba(0,0,0,180);color:white;font-size:{value}px;font-weight:600;padding:7px;border-radius:7px'
-        preview.setStyleSheet(style)
+        style=f'background:transparent;color:white;font-size:{value}px'
+        preview.setStyleSheet(f'background:transparent;font-size:{value}px')
         if persist:window.state['subtitle_size']=value;window.persist();window.video.caption.setStyleSheet(style)
     set_size(size.value(),False);size.valueChanged.connect(set_size)
     updates_row=QHBoxLayout();updates=QCheckBox('Optional update alerts');updates.setObjectName('updateNotifications');updates.setAccessibleName('Notify me about optional MovieBox updates');updates.setChecked(window.state['update_notifications'].get('enabled',True));updates.toggled.connect(window.configure_optional_updates);updates_row.addWidget(updates);updates_row.addStretch()

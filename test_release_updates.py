@@ -21,6 +21,14 @@ def release(version='0.6.0'):
 
 
 class ReleaseUpdatesTests(unittest.TestCase):
+    def test_windows_forward_update_and_skip(self):
+        candidate = release('0.10.6')
+        self.assertIsNone(select_release(release('0.10.5'), '0.10.5'))
+        self.assertEqual(select_release(candidate, '0.10.5').asset_name,
+                         'MovieBox-Setup-0.10.6-windows-x64.exe')
+        self.assertIsNone(select_release(candidate, '0.10.5', '0.10.6'))
+        self.assertIsNone(select_release(candidate, '0.10.6'))
+
     def test_prefers_real_setup_over_portable_zip(self):
         notice = select_release(release(), '0.5.0')
         self.assertEqual(notice.version, '0.6.0')

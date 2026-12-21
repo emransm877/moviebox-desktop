@@ -24,6 +24,10 @@ does not necessarily revoke every session at the upstream service.
   Requests include the information necessary for those actions, guest/account
   session identifiers and client compatibility metadata. The recipient can also
   observe ordinary connection information such as your IP address.
+- When you open Home, Windows 0.10.6 can request up to two ranked catalogue
+  pages and check source availability for up to eight titles. These checks
+  request metadata without downloading the video. Temporary playback errors
+  may prompt up to two automatic quality-menu refreshes.
 - The service adapter's configured website is [movieboxhd.net](https://movieboxhd.net)
   and its API infrastructure includes `aoneroom.com`. Returned media/artwork hosts
   can vary. The project does not operate those services or determine their policies.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.6 - Unreleased
+
+- Shuffle recent popular Hollywood and Bollywood movies and shows on Home
+  after checking playback offers. Exclude unavailable, low-quality and preview sources.
+- Retry missing eligible video qualities after temporary failures without
+  restarting playback. This includes 4K when offered and supported.
+- Use plain 14 px subtitles without a background for new profiles. Preserve saved settings.
+
 ## 0.10.5 - 2026-11-23
 
 - Keep Windows and the display awake while a video is actually playing, in

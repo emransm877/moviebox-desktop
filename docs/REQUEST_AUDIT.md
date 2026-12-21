@@ -54,7 +54,7 @@ These outstanding items are intentionally listed separately from completed fixes
 
 ## Theme and spotlight update
 
-Five selectable, persistent themes and a shuffled latest-movies/TV carousel are implemented. Existing feature regression suites are retained. See [theme and spotlight behavior](THEMES_AND_SPOTLIGHT.md).
+Windows 0.10.6 includes twenty persistent themes and a shuffled Home carousel of up to eight eligible films and series. Existing feature regression suites are retained. See [theme and spotlight behavior](THEMES_AND_SPOTLIGHT.md).
 
 ## Cached catalogues and history management
 

@@ -28,10 +28,14 @@ The original five theme IDs and palettes remain available.
 | Crimson Comet | Kinetic Fan |
 | Event Horizon | Grand Stage |
 
-Home combines available latest movies and TV shows, up to 100 unique hero picks.
-Repeated cover/language editions are collapsed only in this rotation; catalogue
-editions remain available. Fewer than 100 usable picks remain an honest smaller
-set. Only visible/neighbour artwork is prepared, with bounded image caches.
+The Windows 0.10.6 preview shuffles up to eight popular Hollywood and
+Bollywood movies and shows from the past 365 days. It checks the available
+source metadata before featuring a title. A full-length 480p offer can qualify.
+A camera recording, preview, disabled title or incomplete media link cannot.
+Repeated cover and language editions are grouped in this rotation only.
+
+When no titles qualify, Discover shows the ordinary catalogue grid. Other
+sections keep their full selection. Availability can change before playback.
 
 Select a poster to open its exact title details. Watch, My list and series
 selection remain on Details. The hero itself has no visible action row, arrows,

@@ -29,6 +29,7 @@ from downloads import Download
 from secure_storage import transform as protect_session
 from subtitle_store import SubtitleStore
 from interactions import InputRouter, CinemaWindow
+from quality_refresh import cancel_refresh, schedule_refresh
 from audio_options import audio_variants, language_label, with_audio, matching_runtime, full_runtime_streams
 from library_store import LibraryStore
 import release_updates
@@ -37,7 +38,7 @@ from catalogue_cache import CatalogueCache, compact as compact_catalogue_subject
 from artwork_layout import fill_source_rect
 from series_policy import next_episode as following_episode, next_up_at, episode_numbers
 
-APP_VERSION = '0.10.5'
+APP_VERSION = '0.10.6'
 # A source that stays buffering/stalled this long stops holding the keep-awake request.
 KEEP_AWAKE_STALL_MS = 5 * 60 * 1000
 
@@ -369,7 +370,7 @@ class VideoSurface(QVideoWidget):
         self.caption.setAlignment(Qt.AlignCenter)
         self.caption.setWordWrap(True)
         self.caption.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.caption.setStyleSheet('background:rgba(0,0,0,180);color:white;font-size:24px;font-weight:600;padding:8px;border-radius:7px')
+        self.caption.setStyleSheet('background:transparent;color:white;font-size:14px')
         self.caption.hide()
 
     def resizeEvent(self, event):
@@ -892,6 +893,7 @@ class Window(QMainWindow):
             if not was_playing and position <= 0:
                 self.player.pause()
             self.load_captions(target, self.current_stream)
+            schedule_refresh(self)
             self.populate_audio_tracks()
             self.now_title.setText(target.get('title','') + (f' · S{season} E{episode}' if season else '') + ' · ' + language_label(variant))
             self.status.setText(language_label(variant) + (' audio · Different edition started from the beginning' if restart else ' audio · Keeping your position'))
@@ -931,15 +933,8 @@ class Window(QMainWindow):
         self.category.clear()
         self.category.addItems(list(self.sections))
         self.category.blockSignals(False)
-        first_subject = next((subject for row in self.sections.values() for subject in row), None)
-        if first_subject:
-            if not self.hero.slides:
-                self.hero.set_slides([subject for row in self.sections.values() for subject in row])
-        if first_subject and not getattr(self, 'hero_feed_started', False):
-            self.hero_feed_started = True
-            from hero_feed import latest_titles
-            retained=[subject for row in self.sections.values() for subject in row]
-            self.submit(lambda: latest_titles(self.api,retained=retained), self.hero.set_slides, message='', failure=lambda _: None)
+        from curated_home import populate
+        populate(self)
         active_home = self.nav_buttons['home'].isChecked() or (
             not any(button.isChecked() for button in self.nav_buttons.values())
             and self.heading.text() == 'Find your next favorite'
@@ -954,7 +949,7 @@ class Window(QMainWindow):
         self.search.clear()
         from fluent_ui import set_nav
         set_nav(self, 'home')
-        self.hero.setVisible(self.height() >= 700)
+        self.hero.setVisible(bool(self.hero.slides) and self.height() >= 700)
         self.heading.setText('Find your next favorite')
         self.page_subtitle.setText('Browse something brilliant. Make tonight a movie night.')
         self.category.show()
@@ -1553,6 +1548,7 @@ class Window(QMainWindow):
                 position = 0
             self.start_video(self.current_stream['url'], position)
             self.load_captions(subject, self.current_stream)
+            schedule_refresh(self)
             self.populate_audio_tracks()
             self.last_auto_probe = 0
             self.auto_bandwidth = 0
@@ -1578,6 +1574,7 @@ class Window(QMainWindow):
             self.start_video(video['url'])
 
     def start_video(self, url, position=0):
+        cancel_refresh(self)
         self.volume_menu.hide()
         self.end_handled = False
         self.player_episode_panel.hide()
@@ -2028,6 +2025,7 @@ class Window(QMainWindow):
             self.stack.setCurrentIndex(0)
 
     def leave_player(self):
+        cancel_refresh(self)
         self.volume_menu.hide()
         self.player_episode_panel.hide()
         self.next_up_panel.hide()
@@ -2042,6 +2040,7 @@ class Window(QMainWindow):
         self.status.setText('Ready to resume')
 
     def stop_media_player(self):
+        cancel_refresh(self)
         self.prepared_media = None
         self.bridge.cancel_active()
         self.player.stop()
@@ -2278,6 +2277,7 @@ class Window(QMainWindow):
             self.start_video(QUrl.fromLocalFile(path).toString())
 
     def closeEvent(self, event):
+        cancel_refresh(self)
         self.volume_menu.hide()
         if getattr(self.hero,'spatial',None):self.hero.spatial.auto.stop();self.hero.spatial.animation.stop()
         self.player_episode_panel.hide()
@@ -2320,7 +2320,7 @@ class Window(QMainWindow):
             self.hero.set_compact(self.height() < 820)
             if hasattr(self,'continue_strip'):self.continue_strip.set_compact(self.height()<820)
             home_selected = self.nav_buttons.get('home') and self.nav_buttons['home'].isChecked()
-            self.hero.setVisible(bool(home_selected) and self.height() >= 700)
+            self.hero.setVisible(bool(home_selected and self.hero.slides) and self.height() >= 700)
             compact = self.width() < 1180
             self.detail_cover.setFixedSize(210, 315) if compact else self.detail_cover.setFixedSize(255, 382)
             self.detail_title.setStyleSheet('font-size:28px' if compact else 'font-size:33px')

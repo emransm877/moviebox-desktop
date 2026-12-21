@@ -13,10 +13,20 @@ An independent preview built with Python and native Qt video playback. It runs
 without Android, an emulator or an embedded MovieBox website. The installed app
 and shortcuts are named **MovieBox**.
 
-![Actual Windows application browsing screen](docs/images/desktop-home-v0.10.4.png)
+![Actual Windows application browsing screen](docs/images/desktop-home-v0.10.6.png)
 
-*Actual application capture from the installed 0.10.4 build. Catalogue content and
-artwork depend on the upstream service; they are not project-owned assets.*
+*Discover in the portable Windows 0.10.6 preview. This live catalogue view
+shows the Trending Now grid. Artwork and titles come from the upstream service
+and may vary by location and availability.*
+
+## Windows 0.10.6 preview
+
+Home shuffles recent popular US and Hindi-language Indian films and series
+with eligible playback offers. If no offers qualify, you can still browse the
+usual sections. The quality menu can recover additional available resolutions
+after a temporary failure while the current stream keeps playing. New profiles
+start with plain 14 px subtitles on a transparent background. Existing subtitle
+preferences are retained.
 
 ## Download MovieBox 0.10.5
 
@@ -25,9 +35,9 @@ artwork depend on the upstream service; they are not project-owned assets.*
 | [Windows setup EXE](https://github.com/emransm877/moviebox-desktop/releases/download/v0.10.5/MovieBox-Setup-0.10.5-windows-x64.exe) | 0.10.5 | Recommended: run the installer; Python and administrator access are not required. |
 | [Portable ZIP](https://github.com/emransm877/moviebox-desktop/releases/download/v0.10.5/MovieBox-Desktop-0.10.5-windows-x64.zip) | 0.10.5 | Extract everything and open `MovieBox/MovieBox.exe`. Keep `_internal` beside the EXE. |
 
-[Release notes and checksums](https://github.com/emransm877/moviebox-desktop/releases/tag/v0.10.5) ? [Windows signing details](docs/CODE_SIGNING.md)
+[Release notes and checksums](https://github.com/emransm877/moviebox-desktop/releases/tag/v0.10.5) · [Windows signing details](docs/CODE_SIGNING.md)
 
-This version keeps your computer and display awake while a video is playing, so it no longer sleeps mid-movie. Version 0.10.4 added 20 selectable themes with animated poster layouts, a consistent
+Version 0.10.5 keeps your computer and display awake while a video is playing, so it no longer sleeps mid-movie. Version 0.10.4 added 20 selectable themes with animated poster layouts, a consistent
 left sidebar, compact Continue watching cards and visual settings. Each poster
 opens its own title details. Playback, subtitles, My list, history management and
 optional update reminders remain available.

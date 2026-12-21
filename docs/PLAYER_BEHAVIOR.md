@@ -1,5 +1,15 @@
 # Player behavior
 
+## Windows 0.10.6 preview
+
+New profiles start with plain 14 px subtitles on a transparent background.
+Your saved subtitle size takes precedence.
+
+After a temporary failure leaves only low resolution available, the player
+can refresh the quality menu up to twice. Newly available choices can include
+4K when the service offers it for your current playback. The refresh leaves
+your current stream, position and pause state alone.
+
 Series advance automatically through available episodes and across season boundaries. There is no autoplay checkbox or permanent Next transport button. At the final episode, a movie end, or an unavailable/undecodable automatic next source, playback returns to title details. Explicitly opening a completed title starts it again from zero.
 
 The next-up card uses a valid source `creditsStartMs` marker when available. Without one it appears during the final 30 seconds (or final 10% of short videos, at least 5 seconds). It never infers a credits boundary or automatically cuts off the story. The viewer may choose Play next or Hide; otherwise the current video finishes. Next-source metadata is prepared while the current video continues, without starting a second decoder.
