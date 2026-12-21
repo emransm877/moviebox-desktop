@@ -1,7 +1,9 @@
 # Code signing policy
 
-The local Windows 0.10.6 preview application and installer are unsigned.
-The signing details below describe earlier published files.
+The Windows 0.10.6 preview uses the same self-signed local certificate
+as the 0.10.5 release described below. This certificate identifies the
+preview signer without establishing public Windows trust. Check each
+download against the checksums issued for that exact package.
 
 Windows 0.10.5 (like 0.10.4) uses the existing local code-signing identity
 `CN=Emran Hossain (MovieBox Local Test)` for the application and installer.
